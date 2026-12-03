@@ -11,6 +11,9 @@ function resolveAddress(ctx) {
 }
 
 function validateAddress(address) {
+  if (!address) {
+    throw new Error('Shipping address is required for physical products');
+  }
   if (address.country_code.length !== 2) {
     throw new Error('Invalid country code');
   }
@@ -25,7 +28,8 @@ function processCheckout(cart, ctx) {
   const items = resolveItems(cart);
   const totals = computeTotals(items);
   const address = resolveAddress(ctx);
-  if (items.some((i) => i.requiresPhysicalDelivery)) {
+  const needsShipping = items.some((i) => i && i.requiresPhysicalDelivery);
+  if (needsShipping) {
     validateAddress(address);
   }
   return proceedToPayment(totals, ctx, address);
